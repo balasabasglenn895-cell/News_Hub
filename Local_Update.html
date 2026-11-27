@@ -162,7 +162,7 @@
          Level-specific information updates automatically.
       ===================================================== */
       const SETTINGS = {
-        typhoonLevel: 0,
+        typhoonLevel: 0.5,
         typhoonName: "ZHANIAPH",
         otherLevel: 0,
         /* Level 1 is a SAMPLE setting only. Verify PHIVOLCS status. */
@@ -171,6 +171,7 @@
         levels: {
           typhoon: {
             0:{status:"No Advisory",color:"gray",about:"No tropical cyclone warning level is currently selected for this dashboard.",monitoring:"No tropical cyclone warning level is currently displayed for Canlaon City. Continue monitoring official PAGASA weather bulletins.",safety:"Continue normal activities while staying informed about weather developments. Prepare basic emergency supplies as a general precaution."},
+            0.5:{status:"Active Tropical Cyclone",color:"blue",about:"A tropical cyclone is active or being monitored, but no Tropical Cyclone Wind Signal is selected for Canlaon City in this dashboard.",monitoring:"Monitor the tropical cyclone's name, location, movement, forecast track, and latest PAGASA bulletins. An active tropical cyclone does not automatically mean Canlaon City is under a wind signal or directly threatened.",safety:"Stay informed through official PAGASA updates. Review your emergency supplies and remain alert for changes in the forecast. Follow local authorities' instructions if warnings or evacuation orders are issued."},
             1:{status:"Signal Number 1",color:"blue",about:"Tropical Cyclone Wind Signal Number 1.",monitoring:"Monitor the possibility of strong winds and changing weather conditions in Canlaon City. Check the latest PAGASA bulletin for the affected areas and expected timing.",safety:"Secure loose outdoor objects. Avoid unnecessary exposure to strong winds and monitor official weather updates. Prepare emergency essentials."},
             2:{status:"Signal Number 2",color:"yellow",about:"Tropical Cyclone Wind Signal Number 2.",monitoring:"Stronger winds may affect the monitoring area. Monitor official updates regarding the cyclone's movement, wind conditions, and possible local impacts.",safety:"Secure roofs, windows, and outdoor objects. Limit unnecessary travel. Prepare emergency supplies and follow local government announcements."},
             3:{status:"Signal Number 3",color:"orange",about:"Tropical Cyclone Wind Signal Number 3.",monitoring:"Potentially destructive winds may affect areas under this signal. Monitor official bulletins and local announcements for changing conditions.",safety:"Stay indoors in a sturdy structure. Keep away from windows and exposed areas. Avoid travel during dangerous weather and follow evacuation instructions when issued."},
