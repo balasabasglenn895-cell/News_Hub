@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>New Year Countdown 2027</title>
+<style>
+:root{
+  --bg:#080d18;--panel:rgba(17,25,42,.78);--line:rgba(220,190,125,.22);
+  --gold:#e8c77e;--gold2:#fff0c4;--muted:#aab4c6;--white:#f8f7f2;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 50% 0%,#1b2940 0%,#0b1424 42%,#070b13 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+ background-image:radial-gradient(1px 1px at 12% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 76% 24%,#fff 99%,transparent),radial-gradient(1px 1px at 42% 66%,#fff 99%,transparent),radial-gradient(1px 1px at 88% 82%,#fff 99%,transparent),radial-gradient(1px 1px at 23% 88%,#fff 99%,transparent);background-size:260px 240px}
+.wrap{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:34px 18px 24px}
+.top{width:min(100%,1050px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.live{font-size:11px;letter-spacing:.13em;color:#b9c3d2;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:#73d6a0;box-shadow:0 0 12px #73d6a0}
+main{width:min(100%,900px);margin:auto;text-align:center;padding:68px 0 54px}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;margin-bottom:22px}
+h1{font-size:clamp(42px,9vw,100px);line-height:.98;letter-spacing:-.065em;margin:0;font-weight:750}
+h1 span{display:block;color:var(--gold2);text-shadow:0 5px 40px rgba(232,199,126,.12)}
+.sub{font-size:clamp(14px,2vw,17px);color:var(--muted);margin:22px 0 42px;letter-spacing:.04em}
+.countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:760px;margin:0 auto}
+.unit{background:linear-gradient(145deg,rgba(28,41,63,.86),rgba(12,19,33,.86));border:1px solid var(--line);border-radius:18px;padding:25px 10px 20px;box-shadow:0 18px 55px rgba(0,0,0,.22);backdrop-filter:blur(12px)}
+.number{font-variant-numeric:tabular-nums;font-size:clamp(38px,8vw,72px);font-weight:650;letter-spacing:-.055em;line-height:1;color:var(--white)}
+.unit-label{margin-top:13px;color:var(--gold);font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+.progress-wrap{max-width:560px;margin:32px auto 0}
+.progress-meta{display:flex;justify-content:space-between;color:#9da9bc;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.track{height:3px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.bar{height:100%;width:0%;background:linear-gradient(90deg,#a77d3d,var(--gold2));box-shadow:0 0 14px rgba(232,199,126,.5);transition:width .5s}
+.date-line{margin-top:42px;color:#d2d8e2;font-size:13px;letter-spacing:.08em}
+.date-line strong{color:var(--gold2);font-weight:600}
+.bottom{width:min(100%,1050px);display:flex;justify-content:space-between;gap:12px;color:#78869b;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.spark{color:var(--gold);padding:0 6px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@media(max-width:520px){
+ .wrap{padding:24px 14px 18px}main{padding:70px 0 55px}.countdown{gap:7px}
+ .unit{padding:21px 5px 16px;border-radius:13px}.unit-label{font-size:8px;letter-spacing:.14em}
+ .bottom{font-size:8px;letter-spacing:.08em}.live{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">A New Beginning</div>
+    <div class="live"><span class="dot"></span> Live countdown</div>
+  </header>
+  <main>
+    <div class="eyebrow">The celebration starts in</div>
+    <h1>HELLO, <span>2027.</span></h1>
+    <p class="sub">A fresh chapter. New possibilities. A year of new beginnings.</p>
+    <section class="countdown" aria-label="Time remaining until New Year 2027">
+      <div class="unit"><div class="number" id="days">000</div><div class="unit-label">Days</div></div>
+      <div class="unit"><div class="number" id="hours">00</div><div class="unit-label">Hours</div></div>
+      <div class="unit"><div class="number" id="minutes">00</div><div class="unit-label">Minutes</div></div>
+      <div class="unit"><div class="number" id="seconds">00</div><div class="unit-label">Seconds</div></div>
+    </section>
+    <div class="progress-wrap">
+      <div class="progress-meta"><span>Journey to 2027</span><span id="percent">In progress</span></div>
+      <div class="track"><div class="bar" id="bar"></div></div>
+    </div>
+    <div class="date-line">THURSDAY <span class="spark">✦</span> <strong>JANUARY 1, 2027</strong> <span class="spark">✦</span> 12:00 AM (PH TIME)</div>
+  </main>
+  <footer class="bottom"><span>Goodbye 2026</span><span>Make every moment count <span class="spark">✦</span></span><span>Welcome 2027</span></footer>
+</div>
+<script>
+// Countdown target: January 1, 2027 at 12:00 AM Philippine Standard Time (UTC+8).
+const target = new Date("2027-01-01T00:00:00+08:00").getTime();
+const start = new Date("2026-01-01T00:00:00+08:00").getTime();
+const $ = id => document.getElementById(id);
+function update(){
+  const now=Date.now(), remaining=Math.max(0,target-now);
+  const d=Math.floor(remaining/86400000);
+  const h=Math.floor((remaining%86400000)/3600000);
+  const m=Math.floor((remaining%3600000)/60000);
+  const s=Math.floor((remaining%60000)/1000);
+  $("days").textContent=String(d).padStart(3,"0");
+  $("hours").textContent=String(h).padStart(2,"0");
+  $("minutes").textContent=String(m).padStart(2,"0");
+  $("seconds").textContent=String(s).padStart(2,"0");
+  const pct=Math.max(0,Math.min(100,((now-start)/(target-start))*100));
+  $("bar").style.width=pct+"%";
+  $("percent").textContent=pct.toFixed(1)+"% complete";
+  if(remaining===0){$("days").textContent="000";$("hours").textContent="00";$("minutes").textContent="00";$("seconds").textContent="00";$("percent").textContent="It's 2027!";}
+}
+update();setInterval(update,1000);
+
+// Subtle celebratory gold particles; intentionally restrained for a polished look.
+const canvas=$("fx"),ctx=canvas.getContext("2d");let particles=[];
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener("resize",resize);resize();
+function seed(){particles=Array.from({length:48},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.3+.3,a:Math.random()*.45+.12,v:Math.random()*.18+.04}))}
+seed();
+function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const p of particles){p.y-=p.v;if(p.y< -5){p.y=innerHeight+5;p.x=Math.random()*innerWidth}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(232,199,126,${p.a})`;ctx.fill()}requestAnimationFrame(draw)}
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)draw();
+</script>
+</body>
+</html>
