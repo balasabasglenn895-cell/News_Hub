@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071426">
+    <title>
+      Canlaon City Alert Center
+    </title>
+    <style>
+      :root{--bg:#071426;--panel:#10243d;--text:#f4f7fb;--muted:#a9b9cc;--line:rgba(255,255,255,.09);--gray:#8995a5;--blue:#3996ff;--yellow:#f5c542;--orange:#ff9138;--red:#f04c59;--violet:#a779ff}
+      *{box-sizing:border-box}
+      body{margin:0;background:radial-gradient(circle at top,#183454 0,#071426 48%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+      .container{max-width:1100px;margin:auto;padding:25px 18px 45px}
+      .header{padding:25px 22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#173553,#0c1b30);margin-bottom:22px}
+      .brand{display:flex;align-items:center;gap:13px}
+      .logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#244969;font-size:24px}
+      h1{font-size:clamp(21px,4vw,32px);margin:0;font-weight:800}
+      .location{color:var(--muted);font-size:12px;letter-spacing:1.2px;margin-top:7px}
+      .live{margin-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+      .live strong{color:white}
+      .section-title{font-size:15px;letter-spacing:1.5px;color:#c2d4e8;margin:26px 0 14px}
+      .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+      .alert-card{position:relative;text-align:left;width:100%;padding:20px;color:white;background:linear-gradient(145deg,#142c48,#0d2037);border:1px solid var(--line);border-radius:19px;cursor:pointer;transition:.2s;min-height:165px}
+      .alert-card:hover{transform:translateY(-3px);border-color:#557797}
+      .card-top{display:flex;justify-content:space-between;gap:10px}
+      .card-icon{font-size:25px}.card-arrow{color:#91a8c1;font-size:19px}
+      .card-title{font-size:15px;font-weight:700;margin-top:15px}
+      .status{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800;background:rgba(255,255,255,.09)}
+      .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+      .card-hint{color:var(--muted);font-size:11px;margin-top:12px}
+      .gray{color:var(--gray)}.blue{color:var(--blue)}.yellow{color:var(--yellow)}.orange{color:var(--orange)}.red{color:var(--red)}.violet{color:var(--violet)}
+      .forecast-wrap{margin-top:28px}.forecast-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.forecast-card{background:linear-gradient(145deg,#142c48,#0d2037);border:1px solid var(--line);border-radius:19px;padding:18px;min-width:0}.forecast-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.forecast-heading h3{font-size:16px;margin:0}.forecast-image{width:100%;aspect-ratio:16/9;object-fit:contain;background:#09182a;border:1px solid var(--line);border-radius:12px;margin-top:13px}.forecast-placeholder{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;color:var(--muted);background:#09182a;border:1px dashed #45617d;border-radius:12px;margin-top:13px;padding:15px;font-size:12px;line-height:1.6}.forecast-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}@media(max-width:600px){.forecast-grid{grid-template-columns:1fr}}
+      .impact-wrap{margin-top:28px}.impact-warning{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 17px;margin:0 0 15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#142c48,#0d2037)}.impact-warning-label{font-size:12px;color:var(--muted);letter-spacing:1px;font-weight:700}.impact-warning-status{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:30px;background:rgba(255,255,255,.08);font-size:13px;font-weight:800}.impact-warning-status .dot{width:9px;height:9px;border-radius:50%;background:currentColor}.impact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.impact-card{background:linear-gradient(145deg,#142c48,#0d2037);border:1px solid var(--line);border-radius:19px;padding:15px;min-width:0}.impact-card h3{font-size:15px;margin:0 0 10px}.impact-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.impact-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#09182a;border:1px solid var(--line);border-radius:10px;cursor:zoom-in}.impact-empty{color:var(--muted);font-size:12px;line-height:1.6;padding:18px;text-align:center;border:1px dashed #45617d;border-radius:12px}.image-viewer{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);align-items:center;justify-content:center;padding:18px;cursor:zoom-out}.image-viewer.show{display:flex}.image-viewer img{max-width:100%;max-height:90vh;object-fit:contain;border-radius:10px}.image-viewer button{position:absolute;top:15px;right:18px;border:0;border-radius:10px;background:#243b55;color:white;font-size:25px;width:40px;height:40px;cursor:pointer}@media(max-width:600px){.impact-grid{grid-template-columns:1fr}.impact-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      .notice{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035);padding:17px;color:var(--muted);font-size:12px;line-height:1.7;margin-top:23px}
+      .notice strong{color:#fff}
+      .footer{text-align:center;color:#8195aa;font-size:11px;line-height:1.7;margin-top:25px}
+      .overlay{display:none;position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.72);align-items:flex-end;justify-content:center;padding:12px}
+      .overlay.show{display:flex}
+      .modal{width:min(650px,100%);max-height:88vh;overflow:auto;background:#10243b;border:1px solid rgba(255,255,255,.13);border-radius:23px 23px 15px 15px;padding:23px;animation:rise .25s ease}
+      @keyframes rise{from{transform:translateY(35px);opacity:0}to{transform:translateY(0);opacity:1}}
+      .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
+      .modal h2{font-size:21px;margin:0}
+      .close{border:0;border-radius:10px;background:#243b55;color:white;font-size:21px;width:36px;height:36px;cursor:pointer;flex-shrink:0}
+      .modal-status{margin:17px 0;padding:13px;border-radius:13px;background:rgba(255,255,255,.06);font-weight:800;font-size:14px}
+      .detail{border-top:1px solid var(--line);padding:16px 0}
+      .detail h3{margin:0 0 9px;font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:#91abc5}
+      .detail p{margin:0;color:#e0e9f3;font-size:13px;line-height:1.75;white-space:pre-line}
+      .detail-row{display:flex;justify-content:space-between;gap:15px;font-size:13px;padding:10px 0;border-top:1px solid var(--line)}
+      .detail-row span{color:var(--muted)}.detail-row strong{text-align:right}
+      @media(max-width:600px){.container{padding:15px 12px 30px}.grid{grid-template-columns:1fr}.header{padding:20px 16px}.alert-card{min-height:145px}.modal{padding:19px}}
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="brand">
+          <div class="logo">
+            ⚠️
+          </div>
+          <div>
+            <h1>
+              CANLAON CITY ALERT CENTER
+            </h1>
+            <div class="location">
+              CANLAON CITY, NEGROS ORIENTAL, PHILIPPINES
+            </div>
+          </div>
+        </div>
+        <div class="live">
+          <div>
+            PHILIPPINE STANDARD TIME
+          </div>
+          <strong id="clock">
+            Loading...
+          </strong>
+        </div>
+      </header>
+      <div class="section-title">
+        CITY MONITORING
+        &amp;
+        WARNING STATUS
+      </div>
+      <main class="grid" id="alert-grid">
+      </main>
+      <section class="forecast-wrap">
+        <div class="section-title">TROPICAL CYCLONE (TC) – THREAT POTENTIAL FORECAST</div>
+        <div class="forecast-grid" id="tc-forecast-grid"></div>
+        <div class="forecast-note">Week 1 and Week 2 forecast images and status are maintained manually. Check the latest PAGASA forecast/advisory for official information.</div>
+      </section>
+      <section class="impact-wrap">
+        <div class="section-title">POTENTIAL HEAVY RAINFALL IMPACT</div>
+        <div class="impact-warning">
+          <span class="impact-warning-label">COLOR WARNING STATUS</span>
+          <span class="impact-warning-status gray" id="rainfall-impact-status"><span class="dot"></span>NO ADVISORY</span>
+        </div>
+        <div class="impact-grid" id="rainfall-impact-grid"></div>
+        <div class="forecast-note">Images are for monitoring and public information. Check official PAGASA bulletins and local government announcements for confirmed rainfall threats and affected areas.</div>
+      </section>
+      <div class="notice">
+        <strong>
+          IMPORTANT INFORMATION
+        </strong>
+        <br>
+        This is an independently maintained monitoring dashboard. It does not represent an official government alert system. Always verify warnings, bulletins, and emergency instructions through PAGASA, PHIVOLCS, and the Canlaon City local authorities. Do not use this dashboard as the sole basis for emergency decisions.
+      </div>
+      <footer class="footer">
+        CANLAON CITY ALERT CENTER
+        <br>
+        Independent Monitoring Dashboard · Philippine Standard Time
+      </footer>
+    </div>
+    <div class="overlay" id="overlay" onclick="outsideClose(event)">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head">
+          <div>
+            <h2 id="modal-title">
+              Alert Details
+            </h2>
+            <div class="location">
+              CANLAON CITY MONITORING
+            </div>
+          </div>
+          <button class="close" onclick="closeInfo()" aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div class="modal-status" id="modal-status">
+        </div>
+        <div class="detail-row" id="typhoon-name-row" style="display:none">
+          <span>
+            Typhoon Name
+          </span>
+          <strong id="modal-name">
+          </strong>
+        </div>
+        <div class="detail-row">
+          <span>
+            Monitoring Area
+          </span>
+          <strong>
+            Canlaon City
+          </strong>
+        </div>
+        <div class="detail">
+          <h3>
+            About This Warning
+          </h3>
+          <p id="modal-about">
+          </p>
+        </div>
+        <div class="detail">
+          <h3>
+            Current Monitoring Information
+          </h3>
+          <p id="modal-monitoring">
+          </p>
+        </div>
+        <div class="detail">
+          <h3>
+            Safety Information
+          </h3>
+          <p id="modal-safety">
+          </p>
+        </div>
+        <div class="detail">
+          <h3>
+            Official Information Source
+          </h3>
+          <p id="modal-source">
+          </p>
+        </div>
+      </section>
+    </div>
+    <div class="image-viewer" id="image-viewer" onclick="closeImpactImage()" role="dialog" aria-modal="true" aria-label="Expanded rainfall impact image">
+      <button onclick="closeImpactImage()" aria-label="Close image">×</button>
+      <img id="expanded-impact-image" src="" alt="Expanded potential heavy rainfall impact image">
+    </div>
+    <script>
+      /* =====================================================
+         ADMIN SETTINGS — EDIT VALUES IN THIS SECTION ONLY.
+         Level-specific information updates automatically.
+      ===================================================== */
+      const SETTINGS = {
+        typhoonLevel: 0,
+        typhoonName: "NO ACTIVE TYPHOON",
+        otherLevel: 0,
+        /* Level 1 is a SAMPLE setting only. Verify PHIVOLCS status. */
+        volcanoLevel: 2,
+        rainfallLevel: 0,
+
+        /* TROPICAL CYCLONE (TC) — THREAT POTENTIAL FORECAST
+           threat: 0 = No Advisory, 1 = Low, 2 = Moderate,
+                   3 = High, 4 = Active TC
+           Add the image URL for each week's forecast image. */
+        tcForecast: {
+          week1: { threat: 2, image: "Screenshot_20261202-044052.jpg" },
+          week2: { threat: 2, image: "Screenshot_20261202-044147.jpg" }
+        },
+
+        /* POTENTIAL HEAVY RAINFALL IMPACT — add as many images as needed.
+           Supported formats: JPG, JPEG, PNG, and WEBP.
+           Keep local image files in the same folder as this HTML file. */
+        /* POTENTIAL HEAVY RAINFALL IMPACT COLOR WARNING
+           0 = No Advisory (Gray), 1 = Yellow Rainfall,
+           2 = Orange Rainfall, 3 = Red Rainfall. */
+        potentialHeavyRainfallLevel: 0,
+
+        potentialHeavyRainfall: [
+          { title: "Potential Heavy Rainfall", image: "FB_IMG_1796192069645.jpg" },
+        ],
+
+        levels: {
+          typhoon: {
+            0:{status:"No Advisory",color:"gray",about:"No tropical cyclone warning level is currently selected for this dashboard.",monitoring:"No tropical cyclone warning level is currently displayed for Canlaon City. Continue monitoring official PAGASA weather bulletins.",safety:"Continue normal activities while staying informed about weather developments. Prepare basic emergency supplies as a general precaution."},
+            0.1:{status:"Low Pressure Area LOW (Yellow)",color:"yellow",about:"Low Pressure Area (LPA) with LOW threat potential.",monitoring:"Monitor the development and movement of the Low Pressure Area. Check the latest PAGASA bulletin for updates on its threat potential and possible effects on Canlaon City.",safety:"Stay updated with official weather advisories. Monitor changing weather conditions and prepare emergency essentials."},
+            0.2:{status:"Low Pressure Area MEDIUM (Orange)",color:"orange",about:"Low Pressure Area (LPA) with MEDIUM threat potential.",monitoring:"Closely monitor the Low Pressure Area and its possible development into a tropical cyclone. Check the latest PAGASA bulletin for updates.",safety:"Prepare emergency supplies, secure loose outdoor objects, and review your family's emergency plan. Stay alert for possible heavy rainfall and strong winds."},
+            0.3:{status:"Low Pressure Area HIGH (Red)",color:"red",about:"Low Pressure Area (LPA) with HIGH threat potential.",monitoring:"Closely monitor the development of the Low Pressure Area. Follow PAGASA updates regarding possible tropical cyclone formation and potential impacts on Canlaon City.",safety:"Complete necessary preparations. Secure your home, prepare emergency kits, and follow evacuation instructions from local authorities if necessary."},
+            0.4:{status:"Active TC (Red)",color:"red",about:"An active tropical cyclone is currently being monitored.",monitoring:"Monitor the active tropical cyclone's location, movement, intensity, and forecast track. Check the latest PAGASA bulletins for possible impacts on Canlaon City.",safety:"Stay indoors during dangerous weather conditions. Avoid flood-prone areas and follow official warnings and evacuation instructions from authorities."},
+            1:{status:"Signal Number 1",color:"blue",about:"Tropical Cyclone Wind Signal Number 1.",monitoring:"Monitor the possibility of strong winds and changing weather conditions in Canlaon City. Check the latest PAGASA bulletin for the affected areas and expected timing.",safety:"Secure loose outdoor objects. Avoid unnecessary exposure to strong winds and monitor official weather updates. Prepare emergency essentials."},
+            2:{status:"Signal Number 2",color:"yellow",about:"Tropical Cyclone Wind Signal Number 2.",monitoring:"Stronger winds may affect the monitoring area. Monitor official updates regarding the cyclone's movement, wind conditions, and possible local impacts.",safety:"Secure roofs, windows, and outdoor objects. Limit unnecessary travel. Prepare emergency supplies and follow local government announcements."},
+            3:{status:"Signal Number 3",color:"orange",about:"Tropical Cyclone Wind Signal Number 3.",monitoring:"Potentially destructive winds may affect areas under this signal. Monitor official bulletins and local announcements for changing conditions.",safety:"Stay indoors in a sturdy structure. Keep away from windows and exposed areas. Avoid travel during dangerous weather and follow evacuation instructions when issued."},
+            4:{status:"Signal Number 4",color:"red",about:"Tropical Cyclone Wind Signal Number 4.",monitoring:"Very destructive winds are possible in areas covered by this signal. Monitor official updates and emergency announcements continuously.",safety:"Remain in a strong and secure shelter. Stay away from windows. Do not go outside during dangerous conditions. Follow official evacuation instructions."},
+            5:{status:"Signal Number 5",color:"violet",about:"Tropical Cyclone Wind Signal Number 5.",monitoring:"Extremely destructive winds are possible in areas covered by this signal. Monitor official emergency bulletins and instructions.",safety:"Stay inside a designated safe shelter. Follow evacuation orders immediately when issued. Avoid exposed locations and do not travel during extreme conditions."}
+          },
+          other: {
+            0:{status:"No Advisory",color:"gray",about:"No additional emergency warning level is currently selected.",monitoring:"No additional warning is currently displayed for Canlaon City. Continue checking verified announcements from local authorities.",safety:"Remain aware of your surroundings and keep updated with verified local announcements."},
+            1:{status:"Alert Level Alpha",color:"yellow",about:"Alert Level Alpha indicates an initial warning or monitoring stage in this dashboard.",monitoring:"Continue monitoring the identified concern. Watch for official announcements, developing conditions, and possible changes in the alert level.",safety:"Stay alert, review your emergency contacts, and prepare essential supplies. Follow verified instructions from local authorities."},
+            2:{status:"Alert Level Bravo",color:"orange",about:"Alert Level Bravo indicates an elevated warning stage in this dashboard.",monitoring:"Conditions require increased attention. Monitor verified reports and any official protective measures announced for Canlaon City.",safety:"Prepare for possible protective actions. Avoid potentially affected areas and follow instructions from authorized local officials."},
+            3:{status:"Alert Level Charlie",color:"red",about:"Alert Level Charlie indicates the highest warning stage in this dashboard.",monitoring:"This dashboard is displaying its highest Other Warning level. Check official announcements for confirmed hazards and emergency instructions.",safety:"Prioritize personal safety. Follow official evacuation or protective instructions when issued. Avoid dangerous areas and contact emergency services when necessary."}
+          },
+          volcano: {
+            1:{status:"Alert Level 1",color:"blue",about:"PHIVOLCS Alert Level 1 is associated with abnormal volcanic conditions and unrest.",monitoring:"Monitor official PHIVOLCS bulletins for Mount Kanlaon. Pay attention to volcanic earthquakes, emissions, and changes in the volcano's activity.",safety:"Observe PHIVOLCS safety advisories and designated danger zones. Avoid unauthorized entry into restricted areas around the volcano."},
+            2:{status:"Alert Level 2",color:"yellow",about:"PHIVOLCS Alert Level 2 indicates increasing volcanic unrest.",monitoring:"Monitor changes in volcanic activity, including seismicity, gas emissions, and other observations reported by PHIVOLCS.",safety:"Stay away from the designated Permanent Danger Zone and other restricted areas. Prepare for possible changes in official instructions."},
+            3:{status:"Alert Level 3",color:"orange",about:"PHIVOLCS Alert Level 3 indicates increased volcanic unrest with potential for hazardous eruption activity.",monitoring:"Closely monitor PHIVOLCS updates concerning Mount Kanlaon. Check official information about volcanic hazards and affected areas.",safety:"Follow PHIVOLCS and local government instructions. Stay away from restricted areas and prepare for possible evacuation if authorities direct it."},
+            4:{status:"Alert Level 4",color:"red",about:"PHIVOLCS Alert Level 4 indicates hazardous eruption activity and an imminent or ongoing hazardous eruption may be possible.",monitoring:"Monitor official PHIVOLCS bulletins and local emergency announcements for affected communities and protective actions.",safety:"Follow evacuation orders immediately. Stay outside danger zones and do not return to evacuated areas until authorities declare it safe."},
+            5:{status:"Alert Level 5",color:"violet",about:"PHIVOLCS Alert Level 5 indicates a hazardous eruption in progress.",monitoring:"Monitor official emergency bulletins and instructions from PHIVOLCS and local authorities.",safety:"Remain in a safe location outside designated danger zones. Follow evacuation instructions and avoid areas affected by volcanic hazards."}
+          },
+          rain: {
+            0:{status:"No Advisory",color:"gray",about:"No rainfall warning level is currently selected for this dashboard.",monitoring:"No rainfall warning is currently displayed for Canlaon City. Continue checking official weather forecasts and rainfall bulletins.",safety:"Continue normal activities while remaining aware of weather conditions. Monitor official weather updates."},
+            1:{status:"Yellow Rainfall Warning",color:"yellow",about:"Yellow Rainfall Warning indicates monitored rainfall conditions that may cause flooding in low-lying areas and near waterways.",monitoring:"Monitor rainfall conditions and possible water-level increases in rivers, creeks, and drainage systems around Canlaon City.",safety:"Stay alert for possible flooding. Monitor weather updates, avoid unnecessary river crossings, and prepare essential belongings."},
+            2:{status:"Orange Rainfall Warning",color:"orange",about:"Orange Rainfall Warning indicates a higher risk of flooding in affected areas.",monitoring:"Monitor heavy rainfall and possible rapid rises in waterways. Pay attention to local flood-prone locations and official announcements.",safety:"Prepare for possible evacuation if instructed. Move belongings to safer locations when appropriate. Avoid crossing flooded roads, rivers, and streams."},
+            3:{status:"Red Rainfall Warning",color:"red",about:"Red Rainfall Warning indicates a serious flooding threat in affected areas.",monitoring:"Monitor official rainfall and flood bulletins continuously. Check local government announcements for affected communities and emergency actions.",safety:"Take immediate precautions. Move to higher and safer ground when necessary. Follow evacuation instructions and never walk or drive through floodwaters."}
+          }
+        },
+        sources: {
+          typhoon:"PAGASA – Philippine Atmospheric, Geophysical and Astronomical Services Administration.",
+          other:"Relevant authorized government agencies and Canlaon City local authorities. Verify the specific hazard through its responsible agency.",
+          volcano:"PHIVOLCS – Philippine Institute of Volcanology and Seismology.",
+          rain:"PAGASA – Philippine Atmospheric, Geophysical and Astronomical Services Administration.",
+          tc:"PAGASA – Philippine Atmospheric, Geophysical and Astronomical Services Administration."
+        }
+      };
+      
+      const CATEGORIES = [
+        {key:"typhoon",title:"Tropical Cyclone Warning",icon:"🌀",setting:"typhoonLevel"},
+        {key:"other",title:"Other Warning",icon:"⚠️",setting:"otherLevel"},
+        {key:"volcano",title:"Volcano Warning",icon:"🌋",setting:"volcanoLevel"},
+        {key:"rain",title:"Rainfall Warning",icon:"🌧️",setting:"rainfallLevel"}
+      ];
+      
+      function getLevel(key){
+        const category=CATEGORIES.find(c=>c.key===key);
+        return category ? SETTINGS[category.setting] : undefined;
+      }
+      function getData(key){
+        const level=getLevel(key);
+        return SETTINGS.levels[key] ? SETTINGS.levels[key][level] : undefined;
+      }
+      const TC_THREATS = [
+        {label:"No Advisory", color:"gray"},
+        {label:"Low", color:"yellow"},
+        {label:"Moderate", color:"orange"},
+        {label:"High", color:"red"},
+        {label:"Active TC", color:"red"}
+      ];
+      function renderTCForecast(){
+        const grid=document.getElementById("tc-forecast-grid");
+        const weeks=[{key:"week1",label:"WEEK 1"},{key:"week2",label:"WEEK 2"}];
+        grid.innerHTML=weeks.map(week=>{
+          const item=SETTINGS.tcForecast[week.key]||{threat:0,image:""};
+          const threat=TC_THREATS[item.threat]||TC_THREATS[0];
+          const image=item.image?`<img class="forecast-image" src="${item.image}" alt="${week.label} Tropical Cyclone Threat Potential Forecast" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:"";
+          const placeholder=item.image?`<div class="forecast-placeholder" style="display:none">Forecast image could not be loaded.<br>Check the image value in ADMIN SETTINGS.</div>`:`<div class="forecast-placeholder">No forecast image added yet.<br>Add the Week ${week.key==="week1"?"1":"2"} image in ADMIN SETTINGS.</div>`;
+          return `<article class="forecast-card"><div class="forecast-heading"><h3>${week.label}</h3><span class="status ${threat.color}"><span class="dot"></span>${threat.label}</span></div>${image}${placeholder}</article>`;
+        }).join("");
+      }
+
+      function renderRainfallImpact(){
+        const grid=document.getElementById("rainfall-impact-grid");
+
+        const warningLevels={
+          0:{status:"NO ADVISORY",color:"gray"},
+          1:{status:"YELLOW RAINFALL",color:"yellow"},
+          2:{status:"ORANGE RAINFALL",color:"orange"},
+          3:{status:"RED RAINFALL",color:"red"}
+        };
+        const warning=warningLevels[SETTINGS.potentialHeavyRainfallLevel]||warningLevels[0];
+        const warningBadge=document.getElementById("rainfall-impact-status");
+        warningBadge.className="impact-warning-status "+warning.color;
+        warningBadge.innerHTML='<span class="dot"></span>'+warning.status;
+
+        const items=Array.isArray(SETTINGS.potentialHeavyRainfall)?SETTINGS.potentialHeavyRainfall:[];
+        const validItems=items.filter(item=>item && item.image);
+        if(!validItems.length){
+          grid.innerHTML='<div class="impact-card"><div class="impact-empty">No potential heavy rainfall impact images added yet.<br>Add image filenames or URLs in ADMIN SETTINGS.</div></div>';
+          return;
+        }
+        grid.innerHTML=validItems.map((item,index)=>{
+          const title=item.title||`Potential Heavy Rainfall Impact ${index+1}`;
+          const safeTitle=String(title).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+          const image=String(item.image).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+          return `<article class="impact-card"><h3>${safeTitle}</h3><div class="impact-gallery"><img src="${image}" alt="${safeTitle}" loading="lazy" onclick="openImpactImage(this.src)" onerror="this.style.display='none'"></div></article>`;
+        }).join("");
+      }
+      function openImpactImage(src){
+        document.getElementById("expanded-impact-image").src=src;
+        document.getElementById("image-viewer").classList.add("show");
+        document.body.style.overflow="hidden";
+      }
+      function closeImpactImage(){
+        document.getElementById("image-viewer").classList.remove("show");
+        document.getElementById("expanded-impact-image").src="";
+        document.body.style.overflow="";
+      }
+      function renderDashboard(){
+        const grid=document.getElementById("alert-grid");
+        grid.innerHTML=CATEGORIES.map(item=>{
+          const data=getData(item.key);
+          if(!data)return "";
+          return `<button class="alert-card" onclick="openInfo('${item.key}')">
+            <div class="card-top"><span class="card-icon">${item.icon}</span><span class="card-arrow">↗</span></div>
+            <div class="card-title">${item.title}</div>
+            <div class="status ${data.color}"><span class="dot"></span>${data.status}</div>
+            <div class="card-hint">Tap to view complete monitoring details</div>
+          </button>`;
+        }).join("");
+      }
+      function openInfo(key){
+        const category=CATEGORIES.find(c=>c.key===key);
+        const data=getData(key);
+        if(!category||!data)return;
+        document.getElementById("modal-title").textContent=category.title;
+        const status=document.getElementById("modal-status");
+        status.textContent=data.status;
+        status.className="modal-status "+data.color;
+        document.getElementById("modal-about").textContent=data.about;
+        document.getElementById("modal-monitoring").textContent=data.monitoring;
+        document.getElementById("modal-safety").textContent=data.safety;
+        document.getElementById("modal-source").textContent=SETTINGS.sources[key];
+        const nameRow=document.getElementById("typhoon-name-row");
+        nameRow.style.display=key==="typhoon"?"flex":"none";
+        document.getElementById("modal-name").textContent=key==="typhoon"?SETTINGS.typhoonName:"";
+
+        document.getElementById("overlay").classList.add("show");
+        document.body.style.overflow="hidden";
+      }
+      function closeInfo(){
+        document.getElementById("overlay").classList.remove("show");
+        document.body.style.overflow="";
+      }
+      function outsideClose(event){if(event.target.id==="overlay")closeInfo()}
+      document.addEventListener("keydown",event=>{if(event.key==="Escape")closeInfo()});
+      
+      function updateClock(){
+        const now=new Date();
+        const date=now.toLocaleDateString("en-PH",{timeZone:"Asia/Manila",weekday:"long",year:"numeric",month:"long",day:"numeric"});
+        const time=now.toLocaleTimeString("en-PH",{timeZone:"Asia/Manila",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+        document.getElementById("clock").textContent=date+" | "+time;
+      }
+      renderDashboard();
+      renderTCForecast();
+      renderRainfallImpact();
+      updateClock();
+      setInterval(updateClock,1000);
+    </script>
+  </body>
+</html>
