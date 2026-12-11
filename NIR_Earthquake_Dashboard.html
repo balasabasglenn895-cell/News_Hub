@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>NIR Earthquake Dashboard | PHIVOLCS Monitor</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#071426;--panel:#0d2038;--panel2:#102944;--line:#1d3b59;--text:#eaf3ff;--muted:#9db2ca;--cyan:#48d7e8;--blue:#3188ff;--yellow:#f4c84b;--red:#ff5b62;--violet:#bd83ff;--green:#50d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#12385a 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{padding:22px clamp(16px,4vw,48px) 18px;border-bottom:1px solid var(--line);background:#071426d9}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#1b9db4,#1551a0);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 25px #0b9bb344}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}.brand h1{font-size:clamp(18px,3vw,26px);margin:3px 0 0;letter-spacing:.4px}.sub{color:var(--muted);font-size:12px;margin-top:5px}.status{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:30px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 12px currentColor}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}.toolbar button,.toolbar select,.toolbar input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;font-size:12px}.toolbar button{cursor:pointer}.toolbar button.primary{background:#087f9b;border-color:#159cb7;font-weight:700}.toolbar button:hover{filter:brightness(1.18)}main{padding:22px clamp(14px,4vw,48px) 40px;max-width:1600px;margin:auto}.notice{border:1px solid #735f2a;background:#332b17;color:#f6df9b;padding:11px 14px;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.stat,.panel{background:linear-gradient(145deg,#102640,#0b1d33);border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 30px #0002}.stat{padding:16px}.stat-label{font-size:10px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}.stat-value{font-size:28px;font-weight:800;margin:8px 0 2px}.stat-foot{font-size:11px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);gap:15px}.panel{padding:16px;min-width:0}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:13px}.panel h2{font-size:14px;margin:0;letter-spacing:.3px}.small{font-size:11px;color:var(--muted)}#map{height:510px;border-radius:11px;border:1px solid var(--line);z-index:1;background:#10283d}.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:11px;color:var(--muted)}.key{display:flex;align-items:center;gap:6px}.swatch{width:9px;height:9px;border-radius:50%}.feed{max-height:510px;overflow:auto;display:flex;flex-direction:column;gap:9px}.event{border:1px solid var(--line);background:#0a1a2d;border-radius:11px;padding:12px;cursor:pointer;transition:.15s}.event:hover,.event.active{border-color:var(--cyan);background:#102b43}.eventtop{display:flex;justify-content:space-between;gap:10px}.mag{font-size:20px;font-weight:850}.pill{font-size:10px;border-radius:20px;padding:5px 8px;background:#18334c;color:var(--muted);height:max-content}.place{font-size:12px;font-weight:700;margin:7px 0 4px}.meta{font-size:10px;color:var(--muted);line-height:1.7}.empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:12px}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}.details{font-size:12px;color:var(--muted);line-height:1.8}.details strong{color:var(--text)}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.detail-box{padding:10px;border:1px solid var(--line);border-radius:9px;background:#091a2b}.detail-box span{display:block;font-size:10px;color:var(--muted)}.detail-box b{font-size:15px}.link{color:var(--cyan);text-decoration:none}.link:hover{text-decoration:underline}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}.footer{margin-top:18px;text-align:center;color:#829ab5;font-size:10px;line-height:1.7}.loading{color:var(--yellow)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102944;color:var(--text)}.leaflet-popup-content{font-size:12px}.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.feed{max-height:360px}#map{height:420px}.bottom{grid-template-columns:1fr}}@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-value{font-size:23px}.panel{padding:12px}#map{height:360px}.toolbar>*{flex:1}.status{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand"><div class="logo">〽</div><div><div class="eyebrow">SEISMIC MONITORING • PHILIPPINES</div><h1>NEGROS ISLAND REGION EARTHQUAKE DASHBOARD</h1><div class="sub">Negros Occidental · Negros Oriental · Siquijor</div></div></div>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="connection">Connecting to PHIVOLCS source…</span></div>
+ </div>
+ <div class="toolbar">
+  <button class="primary" id="refreshBtn">↻ Refresh data</button>
+  <select id="period"><option value="all">All available events</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
+  <select id="minmag"><option value="0">All magnitudes</option><option value="1">M1.0+</option><option value="2">M2.0+</option><option value="3">M3.0+</option><option value="4">M4.0+</option><option value="5">M5.0+</option></select>
+  <input id="search" placeholder="Search municipality / province…" aria-label="Search location">
+  <span class="small" id="updated">Last checked: —</span>
+ </div>
+</header>
+<main>
+ <div class="notice"><strong>DATA NOTICE:</strong> This dashboard reads the public PHIVOLCS earthquake bulletin when the source is reachable. PHIVOLCS does not provide a documented public API for this page; a browser-accessible mirror may be used as a fallback. Always verify critical information with the official bulletin. This is an information dashboard, not an earthquake early-warning system.</div>
+ <section class="grid">
+  <div class="stat"><div class="stat-label">NIR events shown</div><div class="stat-value" id="count">—</div><div class="stat-foot">Based on selected filters</div></div>
+  <div class="stat"><div class="stat-label">Strongest magnitude</div><div class="stat-value" id="strongest">—</div><div class="stat-foot" id="strongestLoc">No event selected</div></div>
+  <div class="stat"><div class="stat-label">Latest recorded event</div><div class="stat-value" id="latestMag">—</div><div class="stat-foot" id="latestTime">Waiting for data</div></div>
+  <div class="stat"><div class="stat-label">Magnitude 4.0+</div><div class="stat-value" id="m4count">—</div><div class="stat-foot">Within current filters</div></div>
+ </section>
+ <section class="layout">
+  <div class="panel">
+   <div class="panel-head"><h2>REGIONAL EARTHQUAKE MAP</h2><span class="small">Tap a marker for event details</span></div>
+   <div id="map"></div>
+   <div class="legend">
+    <span class="key"><i class="swatch" style="background:#3188ff"></i>M1.0–3.9</span>
+    <span class="key"><i class="swatch" style="background:#f4c84b"></i>M4.0–4.9</span>
+    <span class="key"><i class="swatch" style="background:#ff5b62"></i>M5.0–6.9</span>
+    <span class="key"><i class="swatch" style="background:#bd83ff"></i>M7.0+</span>
+    <span class="key"><i class="swatch" style="background:#50d6a0"></i>Selected event</span>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h2>EARTHQUAKE EVENT FEED</h2><span class="small" id="feedCount">0 events</span></div>
+   <div class="feed" id="feed"><div class="empty loading">Loading earthquake bulletins…</div></div>
+  </div>
+ </section>
+ <section class="bottom">
+  <div class="panel">
+   <div class="panel-head"><h2>EARTHQUAKE INFORMATION</h2><span class="small">Select an event</span></div>
+   <div id="eventDetails" class="details">Select an earthquake from the map or event feed to view its magnitude, date and time, coordinates, depth, and PHIVOLCS reference.</div>
+   <div id="intensityPanel"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h2>REPORTED INTENSITIES</h2><span class="small">PHIVOLCS-verified reports</span></div>
+   <div id="intensities" class="details">Choose an event to check whether its official bulletin includes reported intensities. Intensity information is not inferred by this dashboard.</div>
+   <p class="small">Intensity reports may be updated by PHIVOLCS after the initial earthquake bulletin.</p>
+  </div>
+ </section>
+ <section class="panel" style="margin-top:15px">
+  <div class="panel-head"><h2>REGIONAL COVERAGE</h2><span class="small">Negros Island Region (NIR)</span></div>
+  <div class="details">The map is centered on Negros Island and Siquijor. Events are included when their coordinates fall within the dashboard's regional viewing boundary or their PHIVOLCS location text identifies Negros Occidental, Negros Oriental, or Siquijor. Nearby offshore events may also appear if they fall inside the map boundary.</div>
+ </section>
+ <div class="footer">SOURCE: DOST–PHIVOLCS · Philippine Seismic Network<br>Official earthquake bulletins: <a class="link" href="https://earthquake.phivolcs.dost.gov.ph/" target="_blank" rel="noopener">earthquake.phivolcs.dost.gov.ph</a><br>Map © OpenStreetMap contributors · Dashboard refreshes automatically every 5 minutes while open.</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const OFFICIAL='https://earthquake.phivolcs.dost.gov.ph/';
+const SOURCES=[OFFICIAL,'https://api.allorigins.win/raw?url='+encodeURIComponent(OFFICIAL)];
+const map=L.map('map',{scrollWheelZoom:true}).setView([10.15,123.15],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+let markers=L.layerGroup().addTo(map), allEvents=[], visibleEvents=[], selected=null;
+const $=id=>document.getElementById(id);
+function magColor(m){return m>=7?'#bd83ff':m>=5?'#ff5b62':m>=4?'#f4c84b':'#3188ff'}
+function isNIR(e){
+ const s=(e.location||'').toLowerCase();
+ const named=/negros occidental|negros oriental|siquijor|bacolod|bago city|himamaylan|kabankalan|la carlota|sagay|silay|victorias|talisay|esc|guihulngan|canlaon|dumaguete|bayawan|bais|tanjay|bindoy|valencia|zamboanguita|sibulan|dauin|bacong|san jose.*negros|mabinay|basay|sta\. catalina|santa catalina|pamplona.*negros|ayungon|jimalalud|manjuyod|siaton|amonlan|vallehermoso|bacong|dauin/.test(s);
+ const inBox=e.lat>=9.0&&e.lat<=11.5&&e.lon>=122.0&&e.lon<=124.2;
+ return named||inBox;
+}
+function parsePage(html){
+ const doc=new DOMParser().parseFromString(html,'text/html');const rows=[...doc.querySelectorAll('tr')];let out=[];
+ for(const tr of rows){
+  const cells=[...tr.querySelectorAll('td')].map(x=>x.textContent.replace(/\s+/g,' ').trim());if(cells.length<6)continue;
+  const joined=cells.join(' | ');const dateMatch=joined.match(/(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s*[-,]?\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
+  if(!dateMatch)continue;
+  let nums=cells.slice(1,5).map(x=>parseFloat(x.replace(/[^\d.-]/g,'')));
+  // PHIVOLCS table columns: date/time, latitude, longitude, depth, magnitude, location
+  const lat=parseFloat(cells[1]),lon=parseFloat(cells[2]),depth=parseFloat(cells[3]),mag=parseFloat(cells[4]);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(depth)||!Number.isFinite(mag))continue;
+  let rawDate=dateMatch[1]+' '+dateMatch[2].replace(/\s+/g,' ').trim();
+  let dt=new Date(rawDate+' GMT+0800');if(isNaN(dt))dt=new Date(rawDate);
+  const a=tr.querySelector('a');let detail=a?.href||'';
+  out.push({id:out.length+'-'+lat+'-'+lon+'-'+rawDate,date:dt,rawDate,lat,lon,depth,mag,location:cells.slice(5).join(' ')||'Location not specified',detail});
+ }
+ return out;
+}
+async function getPage(){
+ let lastErr;
+ for(let i=0;i<SOURCES.length;i++){
+  try{const r=await fetch(SOURCES[i],{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const t=await r.text();if(!/PHIVOLCS|Earthquake/i.test(t)||!t.includes('<tr'))throw Error('Unexpected source response');return {html:t,proxy:i>0};}catch(e){lastErr=e}
+ }
+ throw lastErr||Error('Unable to retrieve PHIVOLCS page');
+}
+async function refresh(){
+ $('connection').textContent='Connecting…';$('statusDot').style.background='#f4c84b';
+ try{
+  const {html,proxy}=await getPage();const parsed=parsePage(html);
+  if(!parsed.length)throw Error('No readable earthquake rows found in source page');
+  allEvents=parsed.filter(isNIR).sort((a,b)=>b.date-a.date);
+  $('connection').textContent=proxy?'Connected via public mirror':'PHIVOLCS source connected';
+  $('statusDot').style.background='#50d6a0';$('updated').textContent='Last checked: '+new Date().toLocaleTimeString('en-PH');
+  render();if(proxy)$('connection').title='A public CORS mirror was used because direct browser access was unavailable.';
+ }catch(err){
+  $('connection').textContent='Source unavailable';$('statusDot').style.background='#ff5b62';
+  $('feed').innerHTML='<div class="empty">Could not load the PHIVOLCS bulletin in this browser.<br><br><a class="link" href="'+OFFICIAL+'" target="_blank">Open official PHIVOLCS earthquake bulletin ↗</a><br><br>Try Refresh data later. Browser or network CORS restrictions may block live retrieval.</div>';
+  $('updated').textContent='Last checked: '+new Date().toLocaleTimeString('en-PH');
+  $('count').textContent='—';$('strongest').textContent='—';$('latestMag').textContent='—';$('m4count').textContent='—';
+ }
+}
+function filtered(){
+ const days=$('period').value,min=Number($('minmag').value),q=$('search').value.toLowerCase().trim(),now=Date.now();
+ return allEvents.filter(e=>(days==='all'||now-e.date.getTime()<=Number(days)*86400000)&&e.mag>=min&&(!q||e.location.toLowerCase().includes(q)));
+}
+function render(){
+ visibleEvents=filtered();$('count').textContent=visibleEvents.length;$('feedCount').textContent=visibleEvents.length+' events';
+ const strongest=[...visibleEvents].sort((a,b)=>b.mag-a.mag)[0],latest=visibleEvents[0];
+ $('strongest').textContent=strongest?'M'+strongest.mag.toFixed(1):'—';$('strongestLoc').textContent=strongest?strongest.location:'No event found';
+ $('latestMag').textContent=latest?'M'+latest.mag.toFixed(1):'—';$('latestTime').textContent=latest?latest.date.toLocaleString('en-PH'):'No event found';
+ $('m4count').textContent=visibleEvents.filter(e=>e.mag>=4).length;
+ markers.clearLayers();
+ visibleEvents.forEach(e=>{
+  const marker=L.circleMarker([e.lat,e.lon],{radius:Math.max(6,Math.min(15,e.mag*2.1)),color:magColor(e.mag),fillColor:magColor(e.mag),fillOpacity:.82,weight:2});
+  marker.bindPopup(`<b>M${e.mag.toFixed(1)} earthquake</b><br>${esc(e.location)}<br>${e.date.toLocaleString('en-PH')}<br>Depth: ${e.depth} km<br><button onclick="window.pickEvent('${e.id.replace(/'/g,'')}')">View details</button>`);
+  marker.on('click',()=>selectEvent(e));marker.addTo(markers);
+ });
+ $('feed').innerHTML=visibleEvents.length?visibleEvents.map(e=>`<div class="event ${selected?.id===e.id?'active':''}" onclick="pickEvent('${e.id.replace(/'/g,'')}')"><div class="eventtop"><span class="mag" style="color:${magColor(e.mag)}">M${e.mag.toFixed(1)}</span><span class="pill">${e.depth} km deep</span></div><div class="place">${esc(e.location)}</div><div class="meta">${e.date.toLocaleString('en-PH')}<br>${e.lat.toFixed(2)}°N · ${e.lon.toFixed(2)}°E</div></div>`).join(''):'<div class="empty">No NIR earthquake events match these filters in the retrieved PHIVOLCS list.</div>';
+ if(selected&&!visibleEvents.some(e=>e.id===selected.id))selected=null;
+ if(!selected&&latest)selectEvent(latest,false);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.pickEvent=id=>{const e=visibleEvents.find(x=>x.id===id);if(e)selectEvent(e)};
+function selectEvent(e,pan=true){
+ selected=e;
+ if(pan)map.setView([e.lat,e.lon],Math.max(map.getZoom(),8));
+ $('eventDetails').innerHTML=`<div class="detail-grid"><div class="detail-box"><span>MAGNITUDE</span><b style="color:${magColor(e.mag)}">M${e.mag.toFixed(1)}</b></div><div class="detail-box"><span>DEPTH</span><b>${e.depth} km</b></div><div class="detail-box"><span>DATE & TIME (PHT)</span><b>${e.date.toLocaleString('en-PH')}</b></div><div class="detail-box"><span>COORDINATES</span><b>${e.lat.toFixed(3)}°N, ${e.lon.toFixed(3)}°E</b></div></div><p><strong>Location:</strong> ${esc(e.location)}</p><p><strong>Region:</strong> Negros Island Region viewing area</p><p><a class="link" href="${e.detail||OFFICIAL}" target="_blank" rel="noopener">Open PHIVOLCS event bulletin ↗</a></p>`;
+ $('intensities').innerHTML=`<p>Reported intensity details are not included in the summary row captured for this event.</p><p>Open the <a class="link" href="${e.detail||OFFICIAL}" target="_blank" rel="noopener">PHIVOLCS event bulletin ↗</a> to check whether intensity reports have been published.</p><p><strong>Reminder:</strong> Do not estimate an intensity value from magnitude or distance.</p>`;
+ document.querySelectorAll('.event').forEach(n=>n.classList.remove('active'));
+ const cards=[...document.querySelectorAll('.event')];const idx=visibleEvents.findIndex(x=>x.id===e.id);if(cards[idx])cards[idx].classList.add('active');
+}
+$('refreshBtn').addEventListener('click',refresh);['period','minmag','search'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+refresh();setInterval(refresh,300000);
+</script>
+</body>
+</html>
