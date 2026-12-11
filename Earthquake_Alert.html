@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>PHIVOLCS | Earthquake Monitor Philippines</title>
+<style>
+:root{--bg:#071426;--panel:#0e2037;--panel2:#122943;--line:#24415f;--text:#edf5ff;--muted:#9fb3ca;--cyan:#5bd5e8;--green:#54d69a;--yellow:#f6c85f;--red:#ff737d;--shadow:0 18px 45px rgba(0,0,0,.25)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#153655 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{width:min(1180px,94%);margin:auto;padding:24px 0 45px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#1d7894,#17415f);display:grid;place-items:center;font-size:23px;box-shadow:var(--shadow)}
+h1{font-size:clamp(20px,3vw,29px);margin:0;letter-spacing:.2px}.sub{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:1.3px}
+.live{display:flex;align-items:center;gap:8px;border:1px solid #28634f;background:#102f2b;color:#a7f2d0;padding:9px 13px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #54d69a22}
+.hero{background:linear-gradient(115deg,#123958,#0d263f 65%,#10243a);border:1px solid #285071;border-radius:22px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff10;border-radius:50%;right:-90px;top:-110px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05}
+.eyebrow{font-size:11px;color:#9fdbea;letter-spacing:1.6px;font-weight:800}.hero h2{font-size:clamp(23px,4vw,34px);margin:8px 0}.hero p{color:#c2d6e8;max-width:700px;margin:0;line-height:1.6;font-size:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.btn{border:1px solid #3c6484;background:#173b59;color:white;padding:10px 14px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer}.btn.primary{background:#d5f8ff;color:#082137;border-color:#d5f8ff}.btn:disabled{opacity:.55;cursor:wait}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}.stat,.panel{background:linear-gradient(180deg,#10253d,#0c1d31);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.stat{padding:16px}.stat .k{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.stat .v{font-size:22px;font-weight:850;margin-top:8px}.stat .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:1.35fr .85fr;gap:14px}.panel{padding:18px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.panel h3{font-size:16px;margin:0}.small{font-size:11px;color:var(--muted)}
+.status{padding:7px 10px;border-radius:9px;font-size:11px;font-weight:800;background:#172d44;color:#bfd4e8}
+.feature{border:1px solid #2b506e;background:#102b45;border-radius:14px;padding:15px;margin-bottom:12px}.feature-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.mag{font-size:30px;font-weight:900;letter-spacing:-1px}.tag{font-size:10px;font-weight:800;padding:6px 9px;border-radius:99px;background:#1a3b51;color:#9be8f4}\n.mag-badge{display:inline-flex;align-items:center;justify-content:center;min-width:62px;padding:7px 10px;border-radius:9px;font-size:17px;font-weight:950;letter-spacing:-.4px;color:#fff}\n.mag-blue{background:#1677e8}.mag-yellow{background:#f0c52e;color:#17202b}.mag-red{background:#dc3545}.mag-violet{background:#783be8}.mag-black{background:#050505;border:1px solid #666}.legend{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.legend-item{display:flex;align-items:center;gap:6px;background:#0b1c2f;border:1px solid #24445f;border-radius:9px;padding:7px 9px;font-size:11px;color:#dce9f7}.swatch{width:11px;height:11px;border-radius:3px;display:inline-block}.event{transition:border-color .15s,background .15s}.event:hover,.event:focus{border-color:#62cde1;background:#12304a;outline:none}.event.selected{border-color:#62cde1;background:#14344f;box-shadow:inset 3px 0 #62cde1}.loc{font-size:15px;font-weight:750;margin:7px 0}.meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:var(--muted);font-size:12px}.feature a{display:inline-block;margin-top:12px;font-size:12px;font-weight:800}
+.list{display:grid;gap:9px}.event{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;border:1px solid #1e3a55;background:#0d2137;border-radius:12px;padding:12px}.event .m{font-size:17px;font-weight:900;color:#a6eefa}.event .place{font-size:13px;font-weight:750}.event .when{font-size:11px;color:var(--muted);margin-top:4px}.event .depth{font-size:11px;color:var(--muted);text-align:right}
+.detail-list{display:grid;gap:10px}.detail{display:flex;justify-content:space-between;gap:15px;padding-bottom:10px;border-bottom:1px solid #203b55;font-size:13px}.detail:last-child{border:0;padding:0}.detail span:first-child{color:var(--muted)}.detail strong{text-align:right}
+.notice{border:1px solid #5c4c24;background:#302a18;color:#f9df9a;padding:12px 14px;border-radius:12px;font-size:12px;line-height:1.55;margin-top:14px}
+.intensity{border:1px solid #24445f;background:#0b1c2f;border-radius:13px;padding:13px;margin-top:12px}.intensity h4{margin:0 0 8px;font-size:13px}.intensity p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:18px}
+.source-list{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.empty{border:1px dashed #31516d;padding:22px;border-radius:13px;color:var(--muted);text-align:center;font-size:13px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:480px){.wrap{width:92%;padding-top:16px}.live{font-size:10px;padding:8px}.mark{width:42px;height:42px}.stat{padding:13px}.stat .v{font-size:19px}.hero{padding:18px}.event{grid-template-columns:52px 1fr}.event .depth{grid-column:2;text-align:left}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="mark">⌁</div><div><h1>PHIVOLCS EARTHQUAKE MONITOR</h1><div class="sub">PHILIPPINES • OFFICIAL BULLETIN TRACKER</div></div></div>
+ <div class="live"><span class="dot" id="liveDot"></span><span id="connectionLabel">CONNECTING</span></div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow">DOST–PHIVOLCS INFORMATION DASHBOARD</div>
+ <h2>Earthquake Activity in the Philippines</h2>
+ <p>Monitor earthquake bulletins, event parameters, and reported shaking intensities published by PHIVOLCS. Data is attributed to the official source; this page is an independent viewer and is not an emergency-warning service.</p>
+ <div class="actions">
+  <button class="btn primary" id="refreshBtn" onclick="loadEarthquakes(true)">↻ Refresh now</button>
+  <a class="btn" href="https://earthquake.phivolcs.dost.gov.ph/" target="_blank" rel="noopener">Open PHIVOLCS bulletin ↗</a>
+ </div>
+</section>
+
+<section class="stats">
+ <div class="stat"><div class="k">Latest magnitude</div><div class="v" id="statMag">—</div><div class="hint">Most recent listed event</div></div>
+ <div class="stat"><div class="k">Latest location</div><div class="v" id="statPlace" style="font-size:15px;line-height:1.3">Waiting for data</div><div class="hint">As stated by PHIVOLCS</div></div>
+ <div class="stat"><div class="k">Events displayed</div><div class="v" id="statCount">—</div><div class="hint">From latest source listing</div></div>
+ <div class="stat"><div class="k">Last checked</div><div class="v" id="statTime" style="font-size:16px">—</div><div class="hint">Philippine Standard Time</div></div>
+</section>
+
+<div class="grid">
+ <section class="panel">
+  <div class="panel-head"><h3>Latest earthquake bulletin</h3><span class="status" id="sourceStatus">Awaiting source</span></div>
+  <div id="latestCard" class="empty">Connecting to the PHIVOLCS earthquake information page…</div>
+  <div class="panel-head" style="margin-top:20px"><h3>Recent earthquake list</h3><span class="small">Tap any event for details</span></div>\n  <div class="legend" aria-label="Magnitude color legend"><div class="legend-item"><i class="swatch" style="background:#1677e8"></i>1.0–3.9 Blue</div><div class="legend-item"><i class="swatch" style="background:#f0c52e"></i>4.0–4.9 Yellow</div><div class="legend-item"><i class="swatch" style="background:#dc3545"></i>5.0–6.9 Red</div><div class="legend-item"><i class="swatch" style="background:#783be8"></i>7.0–8.9 Violet</div><div class="legend-item"><i class="swatch" style="background:#050505;border:1px solid #777"></i>9.0+ Black</div></div>
+  <div class="list" id="eventList"><div class="empty">Earthquake information will appear here after a successful update.</div></div>
+ </section>
+
+ <aside class="panel">
+  <div class="panel-head"><h3>Selected event details</h3><span class="status">PHIVOLCS data</span></div>
+  <div id="details" class="empty">Select an earthquake from the list to view its available details.</div>
+  <div class="intensity">
+   <h4>Reported intensities</h4>
+   <p id="intensityText">Intensity reports are included only when they are present in the linked official PHIVOLCS event bulletin. Open the event bulletin to verify the complete list of affected locations.</p>
+  </div>
+  <div class="notice"><strong>Safety reminder:</strong> During strong shaking, DROP, COVER, and HOLD ON. After shaking stops, move carefully to a safe open area if needed. Follow instructions from local authorities. Do not use this dashboard as a substitute for official emergency alerts.</div>
+ </aside>
+</div>
+
+<div class="footer">
+ <div>Automatic refresh: every 1 minute • Source content may be delayed or revised by PHIVOLCS.</div>
+ <div class="source-list"><a href="https://earthquake.phivolcs.dost.gov.ph/" target="_blank" rel="noopener">PHIVOLCS Earthquake Information</a><a href="https://www.phivolcs.dost.gov.ph/" target="_blank" rel="noopener">PHIVOLCS Main Website</a><a href="https://www.facebook.com/PHIVOLCS/" target="_blank" rel="noopener">Official Facebook</a></div>
+</div>
+</div>
+
+<script>
+/*
+  DATA CONNECTION NOTE:
+  PHIVOLCS' public latest-earthquake page is the source. It does not expose a
+  documented public JSON API in this template. The page therefore requests a
+  text-rendered copy through Jina Reader. This third-party bridge is not PHIVOLCS.
+  If the bridge is unavailable, the dashboard shows an error and keeps the official
+  PHIVOLCS link available rather than inventing data.
+*/
+const SOURCE_URL = "https://earthquake.phivolcs.dost.gov.ph/";
+const READER_URL = "https://r.jina.ai/http://earthquake.phivolcs.dost.gov.ph/";
+const REFRESH_MS = 60 * 1000;
+let events = [];
+let selectedIndex = 0;
+let lastSuccessfulFetch = null;
+let loading = false;
+
+const $ = id => document.getElementById(id);
+function escapeHTML(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function nowPHT(){return new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(new Date());}
+function setConnection(ok,label){
+ $("connectionLabel").textContent=label;
+ $("liveDot").style.background=ok?"#54d69a":"#ff737d";
+ $("liveDot").style.boxShadow=ok?"0 0 0 4px #54d69a22":"0 0 0 4px #ff737d22";
+}
+function parseMarkdown(text){
+ const lines=text.split(/\r?\n/);
+ const out=[];
+ for(let line of lines){
+  if(!line.includes("|")) continue;
+  const cells=line.split("|").map(x=>x.trim()).filter((x,i,a)=>!(i===0&&x==="")&&!(i===a.length-1&&x===""));
+  if(cells.length<6) continue;
+  if(/date\s*-?\s*time|latitude|---|^\s*:?-+/.test(cells.join(" ").toLowerCase())) continue;
+  const row=cells.map(c=>c.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1|||$2"));
+  const date=row[0]||"";
+  const mag=row[4]||"";
+  const lat=row[1]||"", lon=row[2]||"", depth=row[3]||"", location=row.slice(5).join(" | ");
+  if(!/\d{1,2}\s+[A-Za-z]+\s+\d{4}/.test(date) || !/^\d+(?:\.\d+)?$/.test(mag)) continue;
+  const linkMatch=(cells[0]||"").match(/\((https?:\/\/[^)]+)\)/);
+  const bulletinUrl=linkMatch?linkMatch[1]:null;
+  out.push({date:date.replace(/\|\|\|https?:\/\/\S+/,"").replace(/\[|\]/g,""),lat,lon,depth,mag,location,bulletinUrl});
+ }
+ return out;
+}
+async function fetchText(url){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),18000);
+ try{
+  const r=await fetch(url,{cache:"no-store",signal:controller.signal,headers:{"Accept":"text/plain"}});
+  if(!r.ok) throw new Error("Source bridge returned HTTP "+r.status);
+  return await r.text();
+ }finally{clearTimeout(timer);}
+}
+function magnitudeClass(value){
+ const m=Number(value);
+ if(!Number.isFinite(m))return "mag-blue";
+ if(m>=9)return "mag-black";
+ if(m>=7)return "mag-violet";
+ if(m>=5)return "mag-red";
+ if(m>=4)return "mag-yellow";
+ return "mag-blue";
+}
+function render(){
+ $("statCount").textContent=events.length?events.length:"—";
+ if(!events.length){$("latestCard").innerHTML='<div class="empty">No earthquake rows could be read. Open the official PHIVOLCS page to check the current bulletin list.</div>';return;}
+ const e=events[0];
+ $("statMag").textContent="M "+e.mag;
+ $("statPlace").textContent=e.location;
+ $("latestCard").innerHTML=`<div class="feature">
+  <div class="feature-top"><div class="mag"><span class="mag-badge ${magnitudeClass(e.mag)}">M ${escapeHTML(e.mag)}</span></div><span class="tag">LATEST LISTED EVENT</span></div>
+  <div class="loc">${escapeHTML(e.location)}</div>
+  <div class="meta"><span>🕒 ${escapeHTML(e.date)}</span><span>Depth: ${escapeHTML(e.depth)} km</span><span>${escapeHTML(e.lat)}°N, ${escapeHTML(e.lon)}°E</span></div>
+  <a href="${e.bulletinUrl?escapeHTML(e.bulletinUrl):SOURCE_URL}" target="_blank" rel="noopener">View official PHIVOLCS information ↗</a>
+ </div>`;
+ $("eventList").innerHTML=events.slice(0,30).map((x,i)=>`<button class="event" style="width:100%;text-align:left;color:inherit;cursor:pointer" onclick="selectEvent(${i})">
+  <div class="m">M ${escapeHTML(x.mag)}</div><div><div class="place">${escapeHTML(x.location)}</div><div class="when">${escapeHTML(x.date)}</div></div><div class="depth">${escapeHTML(x.depth)} km<br><span style="font-size:10px">depth</span></div>
+ </button>`).join("");
+ selectEvent(Math.min(selectedIndex,events.length-1));
+}
+function selectEvent(i){
+ selectedIndex=i;const e=events[i];if(!e)return;
+ $("details").innerHTML=`<div class="detail-list">
+  <div class="detail"><span>Date / time (PHT)</span><strong>${escapeHTML(e.date)}</strong></div>
+  <div class="detail"><span>Magnitude</span><strong><span class="mag-badge ${magnitudeClass(e.mag)}">M ${escapeHTML(e.mag)}</span></strong></div>
+  <div class="detail"><span>Location</span><strong>${escapeHTML(e.location)}</strong></div>
+  <div class="detail"><span>Latitude</span><strong>${escapeHTML(e.lat)}° N</strong></div>
+  <div class="detail"><span>Longitude</span><strong>${escapeHTML(e.lon)}° E</strong></div>
+  <div class="detail"><span>Depth of focus</span><strong>${escapeHTML(e.depth)} km</strong></div>
+ </div><p class="small" style="margin-top:14px">The latest-event table may not include the complete intensity report. Check the individual bulletin for additional information.</p>
+ <a href="${e.bulletinUrl?escapeHTML(e.bulletinUrl):SOURCE_URL}" target="_blank" rel="noopener">Open official event bulletin ↗</a>`;
+ if(window.matchMedia("(max-width:820px)").matches){
+  $("details").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }
+ $("intensityText").textContent=e.bulletinUrl
+  ?"Open the linked PHIVOLCS event bulletin to see its reported intensities, if any. Intensity information is not inferred from magnitude."
+  :"PHIVOLCS marks date/time entries in blue when reported intensities are available. The public text feed did not provide a direct event link for this row. Open the official list and select the matching event.";
+}
+async function loadEarthquakes(manual=false){
+ if(loading)return;loading=true;$("refreshBtn").disabled=true;
+ if(manual)$("sourceStatus").textContent="Refreshing…";
+ try{
+  const txt=await fetchText(READER_URL+"?t="+Date.now());
+  const parsed=parseMarkdown(txt);
+  if(!parsed.length)throw new Error("Could not recognize the PHIVOLCS table format. The source may have changed.");
+  events=parsed;lastSuccessfulFetch=new Date();
+  $("statTime").textContent=nowPHT();
+  $("sourceStatus").textContent="Source reached";
+  setConnection(true,"SOURCE CONNECTED");
+  render();
+ }catch(err){
+  $("sourceStatus").textContent="Update unavailable";
+  setConnection(false,"CONNECTION ISSUE");
+  $("statTime").textContent=lastSuccessfulFetch?nowPHT():"—";
+  if(!events.length)$("latestCard").innerHTML=`<div class="empty">Could not load live information: ${escapeHTML(err.message)}<br><br><a href="${SOURCE_URL}" target="_blank" rel="noopener">Open the official PHIVOLCS earthquake page ↗</a></div>`;
+  else $("latestCard").insertAdjacentHTML("afterbegin",'<div class="notice" style="margin:0 0 12px">Refresh failed. The information below is from the last successful update, not a newly verified report.</div>');
+ }finally{loading=false;$("refreshBtn").disabled=false;}
+}
+loadEarthquakes();
+setInterval(()=>loadEarthquakes(false),REFRESH_MS);
+</script>
+</body>
+</html>
