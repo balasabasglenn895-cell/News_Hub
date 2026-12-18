@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Unofficial Public Opinion Poll</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--line:#29384d;--muted:#a8b4c7;--gold:#e7bd65;--blue:#62a9ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;font-family:Arial,Helvetica,sans-serif;color:#f5f7fb;background:radial-gradient(circle at top,#1c2c45 0,#0b1220 55%)}
+.wrap{max-width:760px;margin:auto}header{text-align:center;margin:12px 0 24px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:12px 0 10px}.subtitle{color:var(--muted);line-height:1.5}
+.notice{margin:22px 0;padding:12px 14px;border:1px solid #6b5731;background:#2a2418;border-radius:12px;color:#f3d99d;font-size:13px;line-height:1.5}
+.panel{background:rgba(18,30,48,.96);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px);box-shadow:0 18px 50px #0005}
+.section-title{font-size:17px;margin:0 0 16px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choice{min-height:142px;border:1px solid var(--line);border-radius:16px;background:#17263b;padding:18px 12px;color:white;cursor:pointer}
+.choice:hover{border-color:#8298b8}.choice:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.choice.selected{border:2px solid var(--gold);background:#2a2a2a}.initial{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 12px;border-radius:50%;background:#263c59;font-weight:800;font-size:19px}
+.choice strong{display:block;font-size:16px;line-height:1.3}.choice small{display:block;color:var(--muted);margin-top:6px}
+.vote-row{display:flex;justify-content:center;margin-top:18px}button.action{border:0;border-radius:999px;background:var(--gold);color:#18202b;padding:13px 26px;font-weight:800;font-size:15px;cursor:pointer}
+button.action:disabled{opacity:.45;cursor:not-allowed}.message{min-height:22px;margin:13px 0 0;text-align:center;color:var(--muted);font-size:13px}
+.results{margin-top:24px}.result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:19px 0 8px}
+.result-head strong{font-size:15px}.percent{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.track{height:15px;border-radius:999px;overflow:hidden;background:#263449}.fill{height:100%;width:0;border-radius:999px;transition:width .35s ease}
+.fill.sara{background:linear-gradient(90deg,#d7a84b,#f5d88e)}.fill.marcos{background:linear-gradient(90deg,#347bc5,#83c4ff)}
+.stats{display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.stats b{color:#fff;font-size:17px}.foot{text-align:center;color:#8795aa;font-size:12px;line-height:1.55;margin:20px 8px 0}
+@media(max-width:520px){.choices{grid-template-columns:1fr}.choice{min-height:112px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<div class="eyebrow">Unofficial public opinion poll</div>
+<h1>Who would you choose?</h1>
+<p class="subtitle">Vice President Sara Duterte <b>vs.</b> President Bongbong Marcos</p>
+</header>
+<div class="notice"><b>Important:</b> This is an independent, unofficial online opinion poll—not a government election, scientific survey, or actual election result.</div>
+<section class="panel" aria-labelledby="voteTitle">
+<h2 class="section-title" id="voteTitle">Cast your vote</h2>
+<div class="choices">
+<button class="choice" type="button" data-candidate="sara" aria-pressed="false">
+<span class="initial">SD</span><strong>Vice President<br>Sara Duterte</strong><small>Select this candidate</small>
+</button>
+<button class="choice" type="button" data-candidate="marcos" aria-pressed="false">
+<span class="initial">BBM</span><strong>President<br>Bongbong Marcos</strong><small>Select this candidate</small>
+</button>
+</div>
+<div class="vote-row"><button class="action" id="submitVote" type="button" disabled>SUBMIT VOTE</button></div>
+<p class="message" id="message" aria-live="polite">Connecting to the online poll…</p>
+<div class="results" aria-live="polite">
+<h2 class="section-title">Shared live poll results</h2>
+<div class="result-head"><strong>Sara Duterte</strong><span class="percent" id="saraPct">0.0%</span></div>
+<div class="track"><div class="fill sara" id="saraBar"></div></div>
+<div class="result-head"><strong>Bongbong Marcos</strong><span class="percent" id="marcosPct">0.0%</span></div>
+<div class="track"><div class="fill marcos" id="marcosBar"></div></div>
+<div class="stats"><span>Total votes<br><b id="totalVotes">0</b></span><span style="text-align:right">Poll status<br><b id="pollStatus">Connecting…</b></span></div>
+</div>
+</section>
+<p class="foot">Votes are stored in Firebase Firestore and shared across visitors. One vote is allowed per anonymous Firebase account/browser identity. This is not a fully Sybil-resistant election system: users may be able to create another anonymous identity or use another device/browser. Do not use this for official elections or high-stakes decisions.</p>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAooW94BvLK2OTLZ_6UTCL816Fagpujblw",
+  authDomain: "sara-vs-marcos-poll.firebaseapp.com",
+  projectId: "sara-vs-marcos-poll",
+  storageBucket: "sara-vs-marcos-poll.firebasestorage.app",
+  messagingSenderId: "201209352627",
+  appId: "1:201209352627:web:d2fa21d210e4df16d5fbc6",
+  measurementId: "G-2HTM437J4F"
+};
+
+const $ = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll(".choice")];
+const submit = $("submitVote");
+let selected = null, db, auth, currentUser = null, alreadyVoted = false;
+
+function setMessage(text){ $("message").textContent = text; }
+function updateResults(votes){
+  let sara = 0, marcos = 0;
+  for (const item of votes) {
+    if (item.candidate === "sara") sara++;
+    if (item.candidate === "marcos") marcos++;
+  }
+  const total = sara + marcos;
+  const sp = total ? sara / total * 100 : 0;
+  const mp = total ? marcos / total * 100 : 0;
+  $("saraPct").textContent = sp.toFixed(1) + "%";
+  $("marcosPct").textContent = mp.toFixed(1) + "%";
+  $("saraBar").style.width = sp + "%";
+  $("marcosBar").style.width = mp + "%";
+  $("totalVotes").textContent = total.toLocaleString();
+}
+function lockVoting(){
+  alreadyVoted = true;
+  buttons.forEach(b => { b.disabled = true; });
+  submit.disabled = true;
+  setMessage("A vote has already been recorded for this browser identity.");
+}
+
+try {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+
+  onAuthStateChanged(auth, async user => {
+    if (!user) return;
+    currentUser = user;
+    $("pollStatus").textContent = "Online";
+    const myVoteRef = doc(db, "votes", user.uid);
+    try {
+      const { getDoc } = await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js");
+      const mine = await getDoc(myVoteRef);
+      if (mine.exists()) lockVoting();
+    } catch (err) {
+      console.error(err);
+      setMessage("Could not check your voting status. Check Firestore rules.");
+    }
+    onSnapshot(collection(db, "votes"), snapshot => {
+      updateResults(snapshot.docs.map(d => d.data()));
+      $("pollStatus").textContent = "Live";
+    }, error => {
+      console.error(error);
+      $("pollStatus").textContent = "Error";
+      setMessage("Unable to read poll results. Check Firestore rules.");
+    });
+    if (!alreadyVoted) setMessage("Connected. Select one candidate to vote.");
+  });
+
+  await signInAnonymously(auth);
+} catch (error) {
+  console.error(error);
+  $("pollStatus").textContent = "Offline";
+  setMessage("Firebase connection failed. Enable Anonymous Authentication and publish the Firestore rules.");
+}
+
+buttons.forEach(btn => btn.addEventListener("click", () => {
+  if (alreadyVoted || !currentUser) return;
+  selected = btn.dataset.candidate;
+  buttons.forEach(b => {
+    const active = b === btn;
+    b.classList.toggle("selected", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+  submit.disabled = false;
+  setMessage("Selected: " + (selected === "sara" ? "Sara Duterte" : "Bongbong Marcos") + ".");
+}));
+
+submit.addEventListener("click", async () => {
+  if (!selected || !currentUser || alreadyVoted) return;
+  submit.disabled = true;
+  setMessage("Submitting your vote…");
+  const voteRef = doc(db, "votes", currentUser.uid);
+  try {
+    await runTransaction(db, async transaction => {
+      const existing = await transaction.get(voteRef);
+      if (existing.exists()) throw new Error("ALREADY_VOTED");
+      transaction.set(voteRef, {
+        candidate: selected,
+        createdAt: serverTimestamp()
+      });
+    });
+    lockVoting();
+    setMessage("Your vote was submitted and is included in the shared poll.");
+  } catch (error) {
+    console.error(error);
+    if (error.message === "ALREADY_VOTED" || error.code === "permission-denied") {
+      lockVoting();
+      setMessage("A vote already exists, or Firebase rules rejected this vote.");
+    } else {
+      submit.disabled = false;
+      setMessage("Vote was not submitted. Check your internet connection and try again.");
+    }
+  }
+});
+</script>
+</body>
+</html>
