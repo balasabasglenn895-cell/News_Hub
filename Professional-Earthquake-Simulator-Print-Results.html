@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earthquake Scenario Simulator</title>
+<style>
+:root{
+ --bg:#08111f;--surface:#101c2d;--surface-2:#15243a;--surface-3:#0b1728;
+ --text:#edf3fb;--muted:#9aabc1;--line:#293b53;--accent:#55b8c9;
+ --accent-2:#a5e3e9;--warning:#e8b85e;--radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3650 0%,transparent 48%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1080px,100%);margin:0 auto;padding:34px 20px 56px}
+.head{padding:12px 2px 24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.eyebrow{display:flex;align-items:center;gap:9px;color:var(--accent-2);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+.eyebrow:before{content:"";width:24px;height:2px;background:var(--accent)}
+.head h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.035em;margin:0 0 10px;font-weight:760}
+.head p{max-width:680px;color:var(--muted);margin:0;font-size:15px}
+.panel{background:linear-gradient(145deg,rgba(18,32,51,.98),rgba(13,25,42,.98));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(17px,3vw,25px);margin:17px 0;box-shadow:0 16px 36px #0002}
+.section-head{display:flex;align-items:center;gap:12px;margin-bottom:19px}
+.step{display:grid;place-items:center;flex:0 0 32px;height:32px;border:1px solid #3d6978;border-radius:9px;color:var(--accent-2);font-size:13px;font-weight:800;background:#102b3a}
+h2{font-size:18px;letter-spacing:-.01em;margin:0;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px}
+label{display:block;color:#c2cede;font-size:12px;font-weight:650;letter-spacing:.025em;margin-bottom:7px}
+input,select,textarea{display:block;width:100%;background:var(--surface-3);border:1px solid #344960;color:var(--text);padding:12px 13px;border-radius:10px;font:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #55b8c91c}
+input::placeholder,textarea::placeholder{color:#6f8198}
+textarea{min-height:132px;resize:vertical;line-height:1.65}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.field-note{font-size:11px;color:#7f93aa;margin-top:6px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{border:1px solid transparent;border-radius:10px;padding:12px 17px;font:700 13px/1.3 inherit;letter-spacing:.025em;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+button:hover{transform:translateY(-1px)}
+.primary{background:var(--accent);color:#06131c}
+.primary:hover{background:#78cbd6}
+.secondary{background:#1b2d43;border-color:#344960;color:var(--text)}
+.secondary:hover{background:#233a54}
+.notice{display:flex;gap:12px;align-items:flex-start;border:1px solid #66512e;background:#241f17;padding:15px 17px;border-radius:12px;color:#e9d9b8;font-size:12px;line-height:1.65;margin-top:18px}
+.notice strong{color:#ffe3a6}
+.notice-mark{flex:0 0 22px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#4a3920;color:#ffd98b;font-weight:900}
+.results{display:none}
+.results-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.results-title .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px;margin-bottom:18px}
+.stat{background:var(--surface-2);border:1px solid #2b4059;padding:14px;border-radius:12px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.stat strong{display:block;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:680px;background:#0d1929}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:#aebed1;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:#15243a}
+td{font-size:13px;color:#dce6f2}
+tbody tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border:1px solid #426171;border-radius:6px;padding:3px 8px;font-weight:750;font-size:11px;background:#16303b;color:#bcecf0;margin-bottom:5px}
+.footer{color:#8395aa;font-size:11px;line-height:1.6;margin-top:14px}
+@media(max-width:600px){.wrap{padding:22px 13px 38px}.head{padding-bottom:19px}.panel{border-radius:13px}.actions button{width:100%;margin:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:16px}}
+@media print{
+ body{background:#fff!important;color:#111!important}
+ .wrap{max-width:none;width:100%;padding:0;margin:0}
+ .head,body>.wrap>section.panel:not(.results),body>.wrap>.notice,body>.wrap>.footer{display:none!important}
+ .results{display:block!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#111!important}
+ .results-title{display:block!important;margin:0 0 16px!important;padding:0 0 12px;border-bottom:2px solid #222}
+ .results-title:before{content:"EARTHQUAKE SCENARIO SIMULATION · RESULTS ONLY";display:block;font-size:10px;font-weight:800;letter-spacing:.12em;color:#333;margin-bottom:6px}
+ .results-title h2{font-size:22px;color:#111}
+ .results-title .sub{color:#444}
+ .head{border-color:#aaa}.head p,.hint,.footer{color:#444}
+ .panel,.stat{background:#fff;color:#111;border:1px solid #aaa;box-shadow:none;break-inside:avoid}
+ input,select,textarea{background:#fff;color:#111;border-color:#aaa}
+ .notice{background:#fff8e8;color:#222;border-color:#aaa}.notice strong{color:#111}
+ th{background:#eee;color:#111}td{color:#111}table{background:#fff}
+ .stat{background:#f7f7f7!important;border:1px solid #bbb!important}
+ .stat small{color:#444!important}.stat strong{color:#111!important}
+ .tag{background:#eee!important;color:#111!important;border:1px solid #999!important}
+ .actions{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+<div class="eyebrow">Scenario analysis platform</div>
+<h1>Earthquake Scenario Simulator</h1>
+<p>Coordinate-based assessment for hypothetical earthquakes across local and long-distance locations.</p>
+</header>
+
+<section class="panel">
+<div class="section-head"><span class="step">01</span><h2>Earthquake source parameters</h2></div>
+<div class="grid">
+<div><label for="mag">Magnitude (Mw)</label><input id="mag" type="number" min="0.1" step="0.1" value="7.5"></div>
+<div><label for="depth">Focal depth (km)</label><input id="depth" type="number" min="1" max="700" step="1" value="10"></div>
+<div><label for="epiname">Epicenter location name (optional)</label><input id="epiname" type="text" value="Bogo City, Cebu" placeholder="Example: Bogo City, Cebu"></div>
+<div><label for="elon">Epicenter longitude</label><input id="elon" type="number" min="-180" max="180" step="any" value="124.00"></div>
+<div><label for="elat">Epicenter latitude</label><input id="elat" type="number" min="-90" max="90" step="any" value="11.05"></div>
+</div>
+<p class="hint">Use decimal degrees. Enter longitude first, then latitude. These coordinates define a hypothetical source, not a recorded earthquake.</p>
+</section>
+
+<section class="panel">
+<div class="section-head"><span class="step">02</span><h2>Assessment locations</h2></div>
+<label for="places">Enter one location per line: Name, longitude, latitude</label>
+<textarea id="places">Canlaon City, 123.190, 10.386</textarea>
+<p class="hint">Example: Canlaon City, 123.190, 10.386 — replace the sample longitude with the correct decimal coordinate. You can add multiple cities or sites.</p>
+<div class="grid">
+<div><label for="site">Ground condition (assumption for all locations)</label>
+<select id="site"><option value="unknown">Unknown / average ground</option><option value="rock">Rock / very stiff ground</option><option value="stiff">Stiff soil</option><option value="soft">Soft soil (only if verified)</option></select></div>
+</div>
+<div class="actions">
+<button class="primary" onclick="simulate()">RUN SIMULATION</button>
+<button class="secondary" onclick="loadExample()">LOAD SAMPLE SCENARIO</button>
+<button class="secondary" onclick="window.print()">PRINT REPORT</button>
+</div>
+</section>
+
+<section class="panel results" id="results">
+<div class="results-title"><div><h2>Simulation results</h2><div class="sub">Calculated from the coordinates and scenario inputs provided</div></div></div>
+<div class="stats" id="summary"></div>
+<div class="tablewrap"><table><thead><tr><th>Assessment location</th><th>Distance from epicenter</th><th>Estimated shaking index (educational)</th><th>Possible description</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="footer" id="method"></p>
+</section>
+<div class="notice"><strong>Important scientific limitation:</strong> This is an educational, hypothetical screening calculator—not an official PHIVOLCS calculation, PEIS assessment, earthquake forecast, or engineering estimate. Magnitude, depth, and distance alone cannot reliably determine intensity. Actual shaking depends on the fault rupture, direction of rupture, local geology, basin effects, and building conditions. The simplified estimate below is highly uncertain and must not be used for emergency decisions or structural safety.</div>
+<div class="footer">Use decimal coordinates in LONGITUDE, LATITUDE order. Depth is user-entered (1–700 km). Magnitude has no programmed upper limit, but unusually large values are outside normal earthquake experience and make this simplified estimate scientifically unreliable. For real earthquakes and official intensity reports, refer to PHIVOLCS and other authoritative agencies.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function haversine(a,b,c,d){
+ const rad=x=>x*Math.PI/180, R=6371;
+ const p1=rad(a),p2=rad(c),dp=rad(c-a),dl=rad(d-b);
+ const x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+ return 2*R*Math.asin(Math.sqrt(x));
+}
+function intensityEstimate(M,depth,dist,site){
+ // Deliberately simplified educational attenuation proxy, not a validated regional GMPE.
+ const r=Math.sqrt(dist*dist+depth*depth);
+ let pga= Math.pow(10,(0.50*M - Math.log10(Math.max(r,1)) - 0.0025*r - 1.55))*100; // proxy cm/s²
+ const factors={rock:0.78,stiff:1.0,unknown:1.0,soft:1.45};
+ pga*=factors[site]||1;
+ let mmi=3.66*Math.log10(Math.max(pga,0.01))-1.66;
+ mmi=Math.max(1,Math.min(10,mmi));
+ return {mmi,pga};
+}
+function description(mmi){
+ if(mmi<2) return "Not generally felt; effects may be imperceptible.";
+ if(mmi<3) return "Weak shaking; felt by a few people under favorable conditions.";
+ if(mmi<4) return "Light shaking; hanging objects may move.";
+ if(mmi<5) return "Light to moderate shaking; noticeable indoors.";
+ if(mmi<6) return "Moderate shaking; unstable objects may move or fall.";
+ if(mmi<7) return "Strong shaking; minor damage may occur in vulnerable structures.";
+ if(mmi<8) return "Very strong shaking; damage possible, especially in weak buildings.";
+ if(mmi<9) return "Severe shaking; substantial damage possible in vulnerable structures.";
+ return "Violent to extreme shaking; serious damage possible. Actual effects vary greatly.";
+}
+function band(mmi){
+ if(mmi<3)return "I–II · Very weak";if(mmi<4)return "III · Weak";if(mmi<5)return "IV · Light";
+ if(mmi<6)return "V · Moderate";if(mmi<7)return "VI · Strong";if(mmi<8)return "VII · Very strong";
+ if(mmi<9)return "VIII · Severe";if(mmi<10)return "IX · Violent";return "X · Extreme";
+}
+function simulate(){
+ const M=Number($("mag").value), depth=Number($("depth").value), elat=Number($("elat").value),elon=Number($("elon").value);
+ if(!Number.isFinite(M)||M<0.1||!Number.isFinite(depth)||depth<=0||depth>700||!Number.isFinite(elat)||Math.abs(elat)>90||!Number.isFinite(elon)||Math.abs(elon)>180){alert("Enter a magnitude of at least 0.1, a valid depth (up to 700 km), and valid coordinates.");return;}
+ const lines=$("places").value.split(/\n/).map(x=>x.trim()).filter(Boolean), parsed=[];
+ for(const line of lines){
+  const p=line.split(",").map(x=>x.trim());
+  if(p.length!==3||!p[0]||!Number.isFinite(Number(p[1]))||!Number.isFinite(Number(p[2]))||Math.abs(Number(p[1]))>180||Math.abs(Number(p[2]))>90){alert("Invalid location line:\n"+line+"\nUse: Name, longitude, latitude");return;}
+  parsed.push({name:p[0],lon:Number(p[1]),lat:Number(p[2])});
+ }
+ if(!parsed.length){alert("Add at least one assessment location.");return;}
+ const site=$("site").value, rows=[];
+ parsed.forEach(p=>{
+  const d=haversine(elat,elon,p.lat,p.lon), e=intensityEstimate(M,depth,d,site);
+  rows.push(`<tr><td><strong>${escapeHtml(p.name)}</strong><br><span class="hint">Lon ${p.lon.toFixed(4)}, Lat ${p.lat.toFixed(4)}</span></td><td>${d.toFixed(1)} km</td><td><span class="tag">${band(e.mmi)}</span><br>Educational shaking index: ${e.mmi.toFixed(1)}</td><td>${description(e.mmi)}</td></tr>`);
+ });
+ $("summary").innerHTML=`<div class="stat"><small>Scenario magnitude</small><strong>Mw ${M.toFixed(1)}</strong></div><div class="stat"><small>Focal depth</small><strong>${depth} km</strong></div><div class="stat"><small>Epicenter coordinates</small><strong>Lon ${elon.toFixed(3)}, Lat ${elat.toFixed(3)}</strong></div><div class="stat"><small>Locations assessed</small><strong>${parsed.length}</strong></div>`;
+ $("rows").innerHTML=rows.join("");
+ $("method").textContent="Method: great-circle epicentral distance plus a simplified educational attenuation proxy. This is NOT a PHIVOLCS calculation and is NOT an official PEIS intensity. PHIVOLCS PEIS intensity is assessed from observed effects on people, objects, structures, and the environment; it is not a direct formula based only on magnitude, depth, and coordinates.";
+ $("results").style.display="block";$("results").scrollIntoView({behavior:"smooth"});
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function loadExample(){
+ $("mag").value="7.5";$("depth").value="10";$("elat").value="11.05";$("elon").value="124.00";
+ $("places").value="Canlaon City, 123.190, 10.386\nBogo City, 124.005, 11.051\nCebu City, 123.885, 10.315";
+}
+</script>
+</body>
+</html>
